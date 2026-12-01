@@ -22,11 +22,13 @@ Open BladeSnake work:
 3. Define snake locomotion metrics before tuning `configs/snake_gait.yaml`.
    The current values are initial, not tuned. In this model the reversed
    (tail-first) wave moves the snake about twice as far.
-4. `lizard_sand.py` takes RFT body velocity from `mjOBJ_BODY`, which is the
-   centre-of-mass velocity, while the RFT lever arms start at the body
-   origin. `snake_sand.py` uses `mjOBJ_XBODY`. Changing the lizard would
-   move its validated baseline, so it needs its own decision, a `--full`
-   regression and a new baseline record.
+
+## RFT velocity reference (2026-12-01)
+
+`lizard_sand.py` now takes RFT body velocity at the body-frame origin, as
+`snake_sand.py` does (decision D-018). This changed the lizard 6 s
+baseline; see "Verified measurements" below. The tracked 6 s video matrix
+was generated before the fix and has not been regenerated.
 
 ## Fork
 
@@ -126,16 +128,22 @@ The reporting workflow is now reproducible:
 
 ## Verified measurements
 
-Current 13,916-site 6 s RFT validation:
+Current 13,916-site 6 s RFT validation (2026-12-01, origin velocity,
+D-018; evidence `docs/regressions/2026-12-01-rft-origin-velocity/`):
 `python scripts/validate_project.py --full`
 
-- forward displacement: 0.2177 m
-- lateral displacement: -0.1208 m
-- maximum foot sinkage: 5.46–6.66 mm
-- peak total RFT force: 86.629 N
-- peak triangle force: 0.600 N
-- RFT-active steps: 98.9%
+- forward displacement: 0.1971 m
+- lateral displacement: -0.0503 m
+- maximum foot sinkage: 5.45–6.36 mm
+- peak total RFT force: 88.214 N
+- peak triangle force: 0.627 N
+- RFT-active steps: 99.0%
 - positive RFT-power steps: 0%
+
+The superseded 2026-07-27 values (COM velocity) were 0.2177 m forward,
+-0.1208 m lateral, 86.629 / 0.600 N peak force. The meshes, load time and
+geometry figures below are unaffected:
+
 - active meshes: 8/8 watertight and orientable, 0 self-intersections,
   0 boundary/non-manifold/inconsistent-winding edges
 - candidate-to-Fusion-source P95 surface deviation: 0.390–0.586 mm
@@ -151,7 +159,7 @@ tracked evidence under
 `docs/regressions/2026-07-27-video-matrix-smoke/`. Its 0.25 s duration covers
 only initial settling and must not be used for locomotion-performance claims.
 
-Fast automated tests: 16/16 passing.
+Fast automated tests: 29/29 passing (2026-12-01).
 
 The clean production run at commit `ff1dda2` generated nine 6 s individual
 videos plus the 3×3-with-three-panels master overview. Its manifest, derived
@@ -185,7 +193,7 @@ baseline; its numerical values are not the current acceptance target.
    that the selected exterior is the intended physical contact surface.
 2. Calibrate `RFTCOEFF=3.75` against the actual granular material and an
    intrusion/force measurement.
-3. Investigate the initial 86.6 N impact transient with physical data.
+3. Investigate the initial 88.2 N impact transient with physical data.
 4. Define sand-gait metrics before optimization; the current gait has
    substantial lateral drift over 6 s.
 5. Validate the reconstructed hardware duty-cycle function against the

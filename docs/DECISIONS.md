@@ -1,5 +1,33 @@
 # Decision log
 
+## D-018 — RFT body velocity is taken at the body-frame origin
+
+Date: 2026-12-01
+
+`lizard_sand.py` passes each body's world-frame linear velocity at its frame
+origin (`data.xpos`), obtained with `mj_objectVelocity(..., mjOBJ_XBODY, ...)`,
+to `rft_3D_body_full_mat`. It previously used `mjOBJ_BODY`, which returns the
+velocity of the centre of mass (`data.xipos`). `snake_sand.py` already used
+the origin velocity (D-017); both now share `lizard_sand.body_origin_velocity`.
+
+Reason: `rft_3D_body_full_mat` measures every triangle position from the
+origin it is given (`data.xpos`), uses it for depth, and computes each
+triangle velocity as `v + omega x r`. That is only correct when `v` is the
+velocity of the same origin. With the COM velocity every triangle was off by
+`omega x (xipos - xpos)`, where the offset is 28–65 mm on the lizard bodies.
+Using the COM as the reference point instead would also be consistent, but
+`rft_3D_body_full_mat` places the mesh at the reference point, so the origin
+is the only reference that needs no change to the RFT solver.
+
+Consequence: the lizard 6 s baseline changes from 217.7 mm forward /
+−120.8 mm lateral to 197.1 mm / −50.3 mm, with peak force 88.214 / 0.627 N
+and still no positive-power step. The 2026-07-27 run is kept as historical
+evidence under `docs/regressions/2026-07-27-rft-mesh-rebuild/`; the new
+baseline is under `docs/regressions/2026-12-01-rft-origin-velocity/`. The
+tracked 6 s video matrix (`docs/media/video_matrix_production_6s/`) was
+generated before this fix and shows the superseded sand dynamics.
+`tests/test_lizard_sand.py` fails if the COM velocity is used again.
+
 ## D-017 — BladeSnake model boundary, joint convention and RFT envelope
 
 Date: 2026-12-01

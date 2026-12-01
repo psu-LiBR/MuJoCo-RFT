@@ -22,7 +22,8 @@ from snake_model import (
     rigid_segments,
     signed_volume,
 )
-from snake_sand import apply_site_forces, body_origin_velocity
+from lizard_sand import body_origin_velocity
+from snake_sand import apply_site_forces
 
 
 def yaw(xmat):

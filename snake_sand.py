@@ -31,7 +31,7 @@ import open3d as o3d
 import yaml
 
 from controllers import SnakeGaitController, apply_overrides, load_config
-from lizard_sand import prepare_video_path, require_id
+from lizard_sand import body_origin_velocity, prepare_video_path, require_id
 from sim_fxn_lib import body_from_mesh, initialize_sites_on_mesh, rft_3D_body_full_mat
 from snake_model import (
     FORCE_SITE_GROUP,
@@ -194,21 +194,6 @@ def setup(args):
 
 def make_force_buffers(site_ids):
     return {name: np.zeros((len(site_ids[name]), 3)) for name in RFT_BODIES}
-
-
-def body_origin_velocity(model, data, body_id):
-    """World-frame (angular, linear) velocity at the body frame origin.
-
-    ``rft_3D_body_full_mat`` measures triangle lever arms from ``data.xpos``,
-    so the linear velocity must be that of ``xpos``. ``mjOBJ_XBODY`` gives
-    exactly that; ``mjOBJ_BODY`` would give the centre-of-mass (``xipos``)
-    velocity, which differs by ``omega x (xipos - xpos)``.
-    """
-    velocity = np.zeros(6)
-    mujoco.mj_objectVelocity(
-        model, data, mujoco.mjtObj.mjOBJ_XBODY, body_id, velocity, 0
-    )
-    return velocity[:3], velocity[3:]
 
 
 def apply_site_forces(model, data, body_id, site_world, forces):

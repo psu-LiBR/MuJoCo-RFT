@@ -2,6 +2,11 @@
 
 Date: 2026-07-27
 
+> **Superseded runtime baseline (2026-12-01, D-018).** The meshes and mesh
+> evidence below remain current. The 6 s runtime numbers were produced while
+> RFT used centre-of-mass velocity; the current baseline is
+> `docs/regressions/2026-12-01-rft-origin-velocity/`.
+
 ## Accepted artifacts
 
 - Recipe: `configs/rft_mesh_recipe.json`

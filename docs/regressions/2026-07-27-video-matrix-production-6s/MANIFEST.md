@@ -2,6 +2,12 @@
 
 Date: 2026-07-27
 
+> **Pre-D-018 sand dynamics.** These sand runs were generated while RFT used
+> centre-of-mass instead of body-origin velocity (fixed 2026-12-01, D-018).
+> The rigid-floor runs are unaffected. Current sand numbers are under
+> `docs/regressions/2026-12-01-rft-origin-velocity/`; this matrix has not been
+> regenerated.
+
 ## Source and command
 
 - Source commit: `ff1dda2f954dc27e7d01499f5200497ad30c91f7`

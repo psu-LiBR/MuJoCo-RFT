@@ -1,0 +1,26 @@
+{
+  "duration_s": 5.999999999999394,
+  "displacement_x_m": 0.1970756216207045,
+  "displacement_y_m": -0.050317640605742536,
+  "sand_surface_z_m": 0.0,
+  "rft_coefficient": 3.75,
+  "force_smoothing_alpha": 0.5,
+  "rft_active_step_fraction": 0.9895833333333334,
+  "peak_total_rft_force_N": 88.21409345578982,
+  "peak_site_rft_force_N": 0.627352395276327,
+  "minimum_rft_power_W": -33.413162763514045,
+  "maximum_rft_power_W": 0.0,
+  "positive_rft_power_step_fraction": 0.0,
+  "mean_sinkage_mm": [
+    1.3511849359105983,
+    1.9425081967175968,
+    1.456999132984185,
+    1.150263220404984
+  ],
+  "max_sinkage_mm": [
+    5.868882180383602,
+    6.357381496064796,
+    5.689228444680686,
+    5.447011071532858
+  ]
+}

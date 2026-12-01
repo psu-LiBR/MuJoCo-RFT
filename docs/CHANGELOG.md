@@ -3,6 +3,25 @@
 All notable project changes are recorded here. Git is the authoritative
 line-level record; this file explains intent and consequences.
 
+## 2026-12-01 — Lizard RFT velocity taken at the body origin
+
+- `lizard_sand.py` now gives RFT the velocity of each body's frame origin
+  (`mjOBJ_XBODY`) instead of its centre-of-mass velocity (`mjOBJ_BODY`).
+  RFT measures triangle positions and lever arms from the origin, so the old
+  velocity was wrong by `omega x (COM - origin)` on every triangle
+  (decision D-018). The helper `body_origin_velocity` moved from
+  `snake_sand.py` to `lizard_sand.py`; the snake imports it, so its
+  behaviour is unchanged.
+- Added `tests/test_lizard_sand.py` (2 tests; suite now 29). It uses a
+  stand-in model with offset COMs and fails if the COM velocity is restored.
+- New lizard 6 s baseline: 197.1 mm forward, −50.3 mm lateral, peak
+  88.214 / 0.627 N, power −33.413 to 0 W, 0% positive-power steps
+  (previously 217.7 mm, −120.8 mm, 86.629 / 0.600 N). Evidence under
+  `docs/regressions/2026-12-01-rft-origin-velocity/`; the 2026-07-27 record
+  is kept as historical.
+- The tracked 6 s video matrix predates this fix and is marked as such; it
+  has not been regenerated.
+
 ## 2026-12-01 — BladeSnake on RFT sand
 
 - Added `snake_sand.py`, a runner for the five-joint BladeSnake on granular

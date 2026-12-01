@@ -3,6 +3,10 @@
 These are the canonical 6 s / 30 FPS outputs generated from clean source commit
 `ff1dda2f954dc27e7d01499f5200497ad30c91f7`.
 
+> The sand videos predate the 2026-12-01 RFT velocity fix (decision D-018)
+> and show the superseded sand dynamics. The rigid-floor videos are
+> unaffected.
+
 Start with:
 
 - [master 3×3 + three-panel overview](video_matrix_overview.mp4);

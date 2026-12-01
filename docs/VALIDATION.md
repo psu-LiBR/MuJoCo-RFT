@@ -1,8 +1,44 @@
 # Validation record
 
-Latest deployment validation: 2026-10-08. The full 6 s numerical baseline
-below remains the historical 2026-07-27 run. BladeSnake initial validation:
+Latest deployment validation: 2026-10-08. The current lizard 6 s numerical
+baseline is the 2026-12-01 origin-velocity run (D-018); the 2026-07-27 run
+below is kept as superseded history. BladeSnake initial validation:
 2026-12-01.
+
+## Lizard RFT origin-velocity baseline — 2026-12-01
+
+Change: `lizard_sand.py` takes RFT body velocity at the body-frame origin
+(`mjOBJ_XBODY`) instead of the centre of mass (`mjOBJ_BODY`); decision D-018.
+Environment as in the BladeSnake record below.
+
+`python scripts/validate_project.py --full` passed: 29/29 unit tests
+(including the 2 new tests in `tests/test_lizard_sand.py`), mesh gates,
+model integrity, rigid-floor smoke, the lizard 6 s run and the snake 6 s
+run. The snake result is unchanged from its reference (+16.0 mm,
+19.004 / 0.349 N). The lizard result printed by `--full` matches the saved
+run below.
+
+- Local raw path:
+  `outputs/sand/run_12_01_2026_162046_412285/results.npz`
+- Raw SHA-256:
+  `FB9F418E6306507DD18D9FDCBE34F56F7CDA0F7B856A8051D3A1D2D0FBDAE676`
+- Exact config (byte-identical to 2026-07-27):
+  `docs/regressions/2026-12-01-rft-origin-velocity/config.yaml`
+- Summary and comparison table:
+  `docs/regressions/2026-12-01-rft-origin-velocity/`
+
+Observed results:
+
+- forward displacement: 0.1970756 m (was 0.2177366 m);
+- lateral displacement: -0.0503176 m (was -0.1208181 m);
+- maximum foot sinkage: 5.45–6.36 mm;
+- peak total RFT force: 88.2141 N;
+- peak individual-triangle force: 0.6274 N;
+- RFT-active steps: 98.9583%;
+- RFT power range: -33.4132 to 0 W;
+- positive RFT-power steps: 0%;
+- all 19 saved arrays are finite;
+- base z remained 0.01884–0.04000 m; the -0.25 m safety floor was not reached.
 
 ## BladeSnake initial validation — 2026-12-01
 
@@ -337,7 +373,10 @@ Accepted active STLs:
 Exact metrics and hashes:
 `docs/regressions/2026-07-27-rft-mesh-rebuild/build_manifest.json`.
 
-## Current 13,916-site granular regression
+## Superseded 13,916-site granular regression (COM velocity)
+
+Superseded on 2026-12-01 by the origin-velocity baseline above (D-018). The
+meshes are unchanged; only the RFT velocity reference differs.
 
 - Local raw path:
   `outputs/sand/run_07_27_2026_161321_700369/results.npz`

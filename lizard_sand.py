@@ -197,6 +197,22 @@ def make_force_buffers(site_ids):
     return {name: np.zeros((len(site_ids[name]), 3)) for name in BODIES}
 
 
+def body_origin_velocity(model, data, body_id):
+    """World-frame (angular, linear) velocity at the body frame origin.
+
+    ``rft_3D_body_full_mat`` measures triangle positions and lever arms from
+    ``data.xpos``, so the linear velocity must be that of ``xpos``.
+    ``mjOBJ_XBODY`` gives exactly that; ``mjOBJ_BODY`` gives the
+    centre-of-mass (``xipos``) velocity, which differs by
+    ``omega x (xipos - xpos)`` (decision D-018).
+    """
+    velocity = np.zeros(6)
+    mujoco.mj_objectVelocity(
+        model, data, mujoco.mjtObj.mjOBJ_XBODY, body_id, velocity, 0
+    )
+    return velocity[:3], velocity[3:]
+
+
 def apply_sand_forces(
     model,
     data,
@@ -228,17 +244,9 @@ def apply_sand_forces(
             continue
 
         body_id = body_ids[name]
-        velocity = np.zeros(6)
-        mujoco.mj_objectVelocity(
-            model,
-            data,
-            mujoco.mjtObj.mjOBJ_BODY,
-            body_id,
-            velocity,
-            0,
+        angular_velocity, linear_velocity = body_origin_velocity(
+            model, data, body_id
         )
-        angular_velocity = velocity[:3]
-        linear_velocity = velocity[3:]
 
         _, _, _, _, include, force_matrix, _ = rft_3D_body_full_mat(
             body_dict[name],
