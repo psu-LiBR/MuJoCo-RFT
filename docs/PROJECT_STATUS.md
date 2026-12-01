@@ -1,7 +1,32 @@
 # Project status
 
-Last updated: 2026-11-20. Numerical baseline measurements below are from
+Last updated: 2026-12-01. Numerical baseline measurements below are from
 2026-07-27; the deployment repair has its own verification record.
+
+## BladeSnake (added 2026-12-01)
+
+`snake_sand.py --length {20,40,60,80,100,120}` (default 20) runs the
+five-joint BladeSnake on the same RFT sand. The model is built at run time
+from the USDA export (decision D-017). It uses a traveling-wave gait with
+the lizard spine phase-offset rule. All six sizes build gated RFT
+envelopes. The 20 mm default moves +16.0 mm head-first in 6 s; see
+`docs/VALIDATION.md`.
+
+Open BladeSnake work:
+
+1. Review the automated segment envelopes against CAD, in particular the
+   servo bounding-box simplification and the 2 mm mating-seam rule.
+2. Confirm the USD drive units (stiffness 10 and damping 0.35, read as
+   N m/rad and N m s/rad) and the servo armature/friction against the
+   XL430-W250 hardware.
+3. Define snake locomotion metrics before tuning `configs/snake_gait.yaml`.
+   The current values are initial, not tuned. In this model the reversed
+   (tail-first) wave moves the snake about twice as far.
+4. `lizard_sand.py` takes RFT body velocity from `mjOBJ_BODY`, which is the
+   centre-of-mass velocity, while the RFT lever arms start at the body
+   origin. `snake_sand.py` uses `mjOBJ_XBODY`. Changing the lizard would
+   move its validated baseline, so it needs its own decision, a `--full`
+   regression and a new baseline record.
 
 ## Fork
 

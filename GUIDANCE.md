@@ -12,6 +12,7 @@ Two locomotion workflows share one controller and one Conda environment:
 | --- | --- | --- | --- |
 | Original | `run.py` | detailed CAD export | rigid flat floor |
 | Granular RFT | `lizard_sand.py` | simplified external envelope | force-based sand at z = 0 |
+| BladeSnake RFT | `snake_sand.py` | USDA export + per-segment envelope | force-based sand at z = 0 |
 
 The repository also contains:
 
@@ -344,6 +345,37 @@ python lizard_sand.py --duration 0.2 --no-save
 ```
 
 Generated data is written below `outputs/sand/`.
+
+## 9a. Run the BladeSnake on sand
+
+`snake_sand.py` runs the five-joint BladeSnake with the same RFT force
+model, sand surface and emergency floor (decision D-017). The model is built
+from `BladeSnake/<N>mm Assembly/robot.usda`. Choose the size with
+`--length`; the default is 20 mm:
+
+```bash
+python snake_sand.py --view                      # 20 mm, live viewer
+python snake_sand.py --length 60 --duration 10   # headless, saves output
+python snake_sand.py --length 120 --video outputs/snake_120.mp4
+python snake_sand.py --view --show-force-sites link3
+python snake_sand.py --set spine.amplitude=0.5 --set gait.frequency=1.0
+```
+
+Valid lengths: `20 40 60 80 100 120`. Valid force-site segments:
+`link1` (head) to `link6` (tail).
+
+The gait (`configs/snake_gait.yaml`) is a traveling wave that uses the
+lizard spine's phase-offset rule. With a positive `spine.wavenumber`, the
+wave travels head to tail.
+
+The first run of each size builds its RFT envelopes, which takes about
+30–90 s. They are cached under `outputs/snake_rft_cache/` and reused while
+the USDA, meshes, `snake_model.py` and tool versions are unchanged. Pass
+`--rebuild-rft` to force a rebuild, or `--rft-edge-mm` to change the
+triangle size.
+
+Generated data is written below `outputs/snake_sand/`: `results.npz`,
+`config.yaml`, `summary.json` and `rft_mesh_report.json`.
 
 ## 10. Generate the complete video result
 

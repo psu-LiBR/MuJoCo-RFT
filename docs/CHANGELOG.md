@@ -3,6 +3,41 @@
 All notable project changes are recorded here. Git is the authoritative
 line-level record; this file explains intent and consequences.
 
+## 2026-12-01 — BladeSnake on RFT sand
+
+- Added `snake_sand.py`, a runner for the five-joint BladeSnake on granular
+  media modelled on `lizard_sand.py`. `--length` selects the
+  `BladeSnake/<N>mm Assembly` export (20, 40, 60, 80, 100, 120); the default
+  is 20 mm. The runner supports viewer, video, force-site display, gait
+  overrides and saved NPZ/config/summary/mesh-report output under
+  `outputs/snake_sand/`.
+- Added `snake_model.py`. It parses the Isaac Sim USDA and embedded glTF
+  meshes without `pxr` and builds the MuJoCo model with `MjSpec`: links,
+  inertia, revolute and fixed joints, ±80° limits and position servos from
+  the USD drives. Each hinge uses a uniform +Z convention, because the
+  export authors joints 1 and 3 about −Z.
+- Added deterministic per-segment RFT envelopes. Points are sampled on the
+  exterior; mating seams and gaps under 2 mm are discarded; each servo is
+  represented by its bounding box. The surface is rebuilt with single-thread
+  Screened Poisson and a 4 mm isotropic remesh, then checked against
+  absolute topology gates through a recorded fallback ladder. All 36
+  segment envelopes (6 sizes × 6 segments) pass. Envelopes are cached by
+  content hash under ignored `outputs/snake_rft_cache/`.
+- Added `controllers/snake_controller.py` and `configs/snake_gait.yaml`: a
+  traveling wave with the lizard sine spine's phase-offset rule; the wave
+  runs head → tail.
+- RFT body velocity is taken at the body-frame origin (`mjOBJ_XBODY`) to
+  match the RFT lever arms. `mjOBJ_BODY` returns the centre-of-mass
+  velocity. `lizard_sand.py` still uses `mjOBJ_BODY`; it is unchanged here
+  and recorded as open work.
+- Added 11 tests (`tests/test_snake_model.py`; suite now 27). The
+  canonical validator now also runs a `snake_sand.py` smoke (0.2 s, or 6 s
+  with `--full`).
+- Documented in decision D-017, `GUIDANCE.md` §9a, `README.md`,
+  `docs/PROVENANCE.md` and `docs/VALIDATION.md`. Lizard model, assets,
+  controller and baseline are unchanged; the full lizard 6 s regression
+  reproduces 217.7 mm and 86.629 / 0.600 N.
+
 ## 2026-11-20 — record the psu-LiBR/MuJoCo-RFT fork
 
 - Recorded this repository as the fork `psu-LiBR/MuJoCo-RFT` of

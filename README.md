@@ -188,6 +188,16 @@ python lizard_sand.py --duration 10
 This writes `results.npz`, `summary.json`, and the resolved config under an
 ignored timestamped `outputs/sand/` directory.
 
+BladeSnake (five-joint snake, built from `BladeSnake/<N>mm Assembly`) on RFT
+sand. The default size is 20 mm; pass `--length` for 40, 60, 80, 100 or 120:
+
+```bash
+python snake_sand.py --view
+python snake_sand.py --length 60 --duration 10
+```
+
+See `GUIDANCE.md` section 9a and decision D-017.
+
 On macOS, interactive MuJoCo passive-viewer commands may require `mjpython`
 instead of `python`. Headless commands continue to use normal Python.
 
@@ -294,6 +304,9 @@ granular material.
 |-- environment.yml                  # canonical cross-system Conda spec
 |-- run.py                            # original rigid-floor runner
 |-- lizard_sand.py                    # granular RFT runner
+|-- snake_sand.py                     # BladeSnake granular RFT runner
+|-- snake_model.py                    # BladeSnake USDA -> MuJoCo + RFT envelopes
+|-- BladeSnake/                       # BladeSnake USDA/glTF exports, 6 sizes
 |-- sim_fxn_lib.py                    # vectorized 3D RFT calculations
 |-- Lizard_Sand.xml                   # RFT scene and force sites
 |-- asset/                            # active topology-gated RFT surfaces

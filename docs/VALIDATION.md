@@ -1,7 +1,67 @@
 # Validation record
 
 Latest deployment validation: 2026-10-08. The full 6 s numerical baseline
-below remains the historical 2026-07-27 run.
+below remains the historical 2026-07-27 run. BladeSnake initial validation:
+2026-12-01.
+
+## BladeSnake initial validation — 2026-12-01
+
+Environment: `lizard_rft`, Python 3.11.17, MuJoCo 3.9.0, NumPy 1.26.4,
+Open3D 0.19.0, PyMeshLab 2025.7.post1, Windows 11.
+
+`python scripts/validate_project.py --full` passed. It ran 27/27 unit tests
+(16 existing plus 11 in `tests/test_snake_model.py`) and the unchanged
+lizard checks. The lizard 6 s regression reproduced 217.7 mm forward,
+86.629 / 0.600 N peak force, a power range of −37.023 to 0 W and 0%
+positive-power steps. The snake 6 s run also passed.
+
+RFT envelope gates (D-017) passed for all 36 segments (6 sizes × 6
+segments). Every segment was watertight, manifold and orientable, with one
+component, zero self-intersecting pairs and positive volume.
+Exterior-to-envelope P95 was 0.90–1.11 mm and the maximum 2.46–5.92 mm.
+Fallback variants were used for 20 mm link3 (2), 40 mm link6 (1), 100 mm
+link6 (2), 120 mm link2 (1) and 120 mm link3 (3); the rest used variant 0.
+Force sites per size range from 13,531 (20 mm) to 41,625 (120 mm). Envelope
+build time ranged from 31 s (20 mm) to 98 s (120 mm). A 120 mm 0.5 s smoke
+completed at about 13 s wall time per simulated second.
+
+Reference run, 20 mm default (`python snake_sand.py --duration 6`):
+
+- Raw directory: `outputs/snake_sand/run_20mm_12_01_2026_143604_054233/`
+- `results.npz` SHA-256
+  `13F909C72022D77E9496530DBC27A12A7A017DC87F7E4E0B8EF637DFF2247193`.
+  This is byte-identical to an independent earlier run, so the result is
+  deterministic.
+- `config.yaml` SHA-256
+  `E0D47AE850E2C578E896CFFBB95F358EF230F31189A31761E2CE6B10AC50FAEA`
+- `summary.json` SHA-256
+  `2DFDDF654C233147221220C4C92E3C4D9860DA7607318C5D518BD0C856DA8542`
+- `rft_mesh_report.json` SHA-256
+  `FD4723A92317F243B4FB97BC3E032133098FC7CD988B4F84CBDA3B94EAE469E6`
+- Envelope cache `outputs/snake_rft_cache/bladesnake_20mm_fc190b582eeea1c3.npz`
+  SHA-256 `397FF67ADAFA2315DBE4C037E686539B52B06C0CB2D0CB12E7F2AA86825D9DD3`
+- `configs/snake_gait.yaml` SHA-256
+  `ECC69410F50EB4A1149CDDDD0D2F38BD5D8EF5D06130C06D70CD6503E5B64822`
+
+Observed: 13,531 force sites; 6 s simulated in 42 s wall time. COM moved
++16.0 mm in x and +5.9 mm in y, with a 36.1 mm path. Mean forward COM speed
+after the ramp was 3.11 mm/s, and the head heading changed by 20.9°.
+RFT-active steps were 99.6%. Peak total/site force was 19.004 / 0.349 N.
+RFT power ranged from −4.100 to 0 W, with 0% positive-power steps. Mean
+segment penetration was 7.76–8.93 mm (maximum 10.05 mm, at the tail). All
+22 saved arrays are finite, and COM z stayed between 0.024 and 0.038 m.
+
+Wave-direction check (same model, 6 s, `--no-save`). With
+`spine.wavenumber=1.0` (head → tail) the COM moved +16.0 mm. With
+`spine.wavenumber=-1.0` (tail → head) it moved −31.2 mm. The snake moves
+opposite to its body wave in both cases. Before the `mjOBJ_XBODY` velocity
+fix, the same pair gave +4.1 / −21.6 mm.
+
+A 2 s `--video` run wrote 60 frames at 1280×720 to ignored
+`outputs/snake_video_smoke/`.
+
+These are integration checks with uncalibrated gait values and an
+uncalibrated `RFTCOEFF=3.75`. They are not locomotion-performance claims.
 
 ## GitHub-only download repair validation — 2026-10-08
 

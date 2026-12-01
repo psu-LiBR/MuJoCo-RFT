@@ -1,0 +1,31 @@
+# =====================================================================
+# BladeSnake — traveling-wave (lateral undulation) gait configuration
+#
+# Same phase-offset rule as the lizard `sine` spine law:
+#   phi_i = 2*pi * wavenumber * wave_speed / (N - 1) * i     (i: head -> tail)
+#   q_i   = offset_i + ramp * (turn_trim + amplitude * sin(2*pi*f*t - phi_i))
+# wavenumber > 0 sends the body wave head -> tail, which pushes the snake
+# toward +X (its head). Joint sign convention: decision D-017.
+#
+# These are initial engineering values, not tuned or calibrated.
+# =====================================================================
+
+gait:
+  frequency: 0.5          # [Hz]
+  wave_speed: 1.0         # multiplies wavenumber, as in the lizard law
+  settle_time: 0.2        # [s] hold straight while settling into the sand
+  ramp_time: 0.5          # [s] half-cosine amplitude ramp
+
+spine:
+  amplitude: 0.7          # [rad] per-joint peak bend (USD limit is ±80°)
+  wavenumber: 1.0         # [waves along the 5 joints]
+  turn_trim: 0.0          # [rad] constant yaw bias on every joint
+  joints: [joint1, joint2, joint3, joint4, joint5]   # head -> tail
+
+# Per-joint neutral angle [rad]
+offset:
+  joint1: 0.0
+  joint2: 0.0
+  joint3: 0.0
+  joint4: 0.0
+  joint5: 0.0

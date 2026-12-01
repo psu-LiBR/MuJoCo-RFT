@@ -175,6 +175,17 @@ def main() -> None:
             "--no-save",
         ]
     )
+    # BladeSnake (D-017): default 20 mm size; envelopes come from the
+    # content-hashed cache or are rebuilt and gated on first use.
+    run(
+        [
+            sys.executable,
+            "snake_sand.py",
+            "--duration",
+            "6.0" if args.full else "0.2",
+            "--no-save",
+        ]
+    )
     print("\nAll project validation checks passed.")
 
 

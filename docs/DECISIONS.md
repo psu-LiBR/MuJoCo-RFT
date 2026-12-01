@@ -1,5 +1,74 @@
 # Decision log
 
+## D-017 — BladeSnake model boundary, joint convention and RFT envelope
+
+Date: 2026-12-01
+
+The BladeSnake (`BladeSnake/<N>mm Assembly`, N = 20, 40, 60, 80, 100, 120) is
+a second robot that shares the lizard's RFT integration but not its model
+files. `snake_model.py` builds its MuJoCo model at start-up from the Isaac
+Sim `robot.usda` and embedded-buffer glTF meshes; no XML is checked in.
+
+Model boundary:
+
+- Rigid bodies, masses, centres of mass, principal inertia, joint anchors,
+  ±80° limits and drives come from the USDA. Fixed joints become jointless
+  child bodies, so each rigid segment is a bracket link plus the servo
+  fastened to it; `link1` (head) is the free-joint root.
+- World axes follow the project: head at +X, +Z up. The assembly is shifted
+  so its rest-pose centre of mass is over x = y = 0 and its lowest vertex is
+  2 mm above the RFT surface.
+- USD drive stiffness, damping and torque limit (10, 0.35, 1.5) are read as
+  N m/rad, N m s/rad and N m. The USD export carries no joint armature or
+  friction; the lizard servo values (damping 0.005, armature 0.002,
+  frictionloss 0.01) are used.
+- Robot geoms collide only with the emergency floor (z = -0.25 m); the USD
+  disables self-collision. The sand surface is z = 0, as for the lizard.
+
+Joint convention: the USD authors `joint1` and `joint3` about world -Z and
+`joint2`, `joint4` and `joint5` about +Z. Every MuJoCo hinge uses world +Z
+at rest, so a positive angle bends the tail-side segment toward +Y. The USD
+signs are recorded per run (`usd_axis_sign`). Without this, the shared
+phase-offset wave would flip direction on two of the five joints.
+
+Gait: `controllers/snake_controller.py` uses the lizard sine spine's spatial
+phase `2*pi*k*wave_speed/(N-1)*i`, subtracted from the temporal phase so
+that k > 0 sends the wave head -> tail.
+
+RFT contact geometry: one closed external envelope per rigid segment,
+attached to that segment's link body. It is reconstructed from points
+sampled on the exterior of the segment's parts. Points inside another
+welded part, or within 2 mm of one (mating seams and sub-edge gaps), are
+discarded. Each servo is represented by its own-frame bounding box, because
+its detailed CAD (connectors, ribs, bosses) folds under isotropic remeshing
+and produced self-intersections in every tested variant. Reconstruction
+uses single-thread Screened Poisson (0.75 mm cell), largest component and
+isotropic remeshing to a 4 mm edge. A fixed, ordered fallback ladder of
+cell size and remesh settings is tried, and the first variant that passes
+the gates is used and recorded. The topology gates are absolute, as in
+D-007: watertight, edge- and vertex-manifold, orientable, one component,
+zero self-intersecting pairs and positive volume. The surface gate is
+exterior-sample-to-envelope P95 ≤ 2 mm; observed values are 0.96–1.11 mm.
+Envelopes are deterministic and cached under ignored
+`outputs/snake_rft_cache/`, keyed by a SHA-256 of the USDA, the glTF
+meshes, `snake_model.py`, the parameters and the tool versions. The cache
+is never source.
+
+Force application: per-triangle sand reactions are applied in one
+`mj_applyFT` call per body (summed force at the body origin plus the summed
+moment of each site force). Because `mj_applyFT` is linear, this gives the
+same `qfrc_applied` as one call per site; a unit test checks the equality.
+The force is still evaluated per triangle at its own site.
+
+Reason: the USDA is the only authoritative description supplied for the
+six sizes, and building from it keeps all sizes consistent without six
+hand-edited XML files. The envelope rules carry D-007's intent (no internal
+CAD faces; closed and correctly oriented surfaces) to a robot that has no
+manually unified envelope. The servo box and the 2 mm seam rule are
+automated simplifications, not a CAD-reviewed contact surface. The
+envelopes need the same authoritative review that is still open for the
+lizard. No lizard model, force convention or validation baseline changes.
+
 ## D-016 — this repository is the psu-LiBR/MuJoCo-RFT fork; Conda only
 
 Date: 2026-11-20

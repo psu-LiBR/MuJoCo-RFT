@@ -142,6 +142,31 @@ active repository under
 `Lizard_Robot_Archive/2026-07-27/Lizard_Robot_RFT/archive/`. Their post-move
 file counts and sizes are recorded in `docs/ARCHIVE_INDEX.md`.
 
+## BladeSnake assets
+
+- `BladeSnake/<N>mm Assembly/` (N = 20, 40, 60, 80, 100, 120) was added in
+  commit `17c4b11` (2026-11-20). Each folder is an Isaac Sim USD export
+  (`robot.usda`; IsaacRobotAPI, `metersPerUnit = 1`, `upAxis = "Z"`) of an
+  Onshape assembly. `robot.json` names Onshape document
+  `95aae2326e64668874170188`, element `043360f76fa98d65ee9f9b68`, and
+  `rename_map.json` maps the original part and mate names to
+  `link1`–`link6`, `servo1`–`servo5`, `joint1`–`joint5` and
+  `fixed1`–`fixed5`.
+- The meshes are single-primitive glTF 2.0 files with base64-embedded
+  buffers, in metres and in each link frame. The servo is a Robotis
+  XL430-W250-T (`XL430-W250-T_1AxisServo`). `link1` (`SnakeFront`) is the
+  only open mesh; the others are watertight.
+- Sizes differ in bracket-link length and mass, so joint anchors move
+  within the links. Servo mass, drive parameters and ±80° limits are
+  identical across sizes. The servo glTF files of the 40 mm and 60 mm
+  exports are not byte-identical to those of the other sizes. Every USD
+  joint anchor and frame agrees between its
+  two bodies to machine precision (checked by
+  `tests/test_snake_model.py`). Each joint mate stacks about 1.36 mm of
+  vertical offset. This is reproduced as authored.
+- `snake_model.py` reads these files directly. No converted model or mesh
+  is checked in. RFT envelopes are derived at run time and cached (D-017).
+
 ## Video and analysis artifacts
 
 The video generator is first-party project code in
